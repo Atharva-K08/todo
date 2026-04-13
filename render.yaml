@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: advanced-todo-api
+    runtime: node
+    plan: free        # upgrade to starter/standard for no spin-down
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000     # Render assigns this automatically; keep for local parity
+      - key: MONGO_URI
+        sync: false      # set manually in Render dashboard → Environment
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_EXPIRES_IN
+        value: 15m
+      - key: JWT_REFRESH_EXPIRES_IN
+        value: 7d
+      - key: CORS_ORIGIN
+        value: "*"       # mobile app — no browser origin restriction needed
+      - key: RATE_LIMIT_WINDOW_MS
+        value: 900000
+      - key: RATE_LIMIT_MAX
+        value: 100
+      # Optional: fill in Render dashboard for email reminders
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: EMAIL_FROM
+        value: "Advanced Todo <noreply@todo.app>"
