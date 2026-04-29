@@ -146,6 +146,10 @@ export const listTasksValidator = [
     .optional()
     .isBoolean().withMessage("assigned_to_me must be true or false"),
 
+  query("with_user")
+    .optional()
+    .isMongoId().withMessage("with_user must be a valid user ID"),
+
   // Sorting
   query("sort_by")
     .optional()

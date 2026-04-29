@@ -252,9 +252,6 @@ export const assignTask = asyncHandler(async (req, res) => {
   const { task, isOwner } = await getOwnedTask(req.params.taskId, req.user._id);
 
   if (!isOwner) throw ApiError.forbidden("Only the owner can assign this task");
-  if (task.category !== "workspace") {
-    throw ApiError.badRequest("Assignment is only available for workspace tasks");
-  }
 
   const assignee = await User.findById(assigned_to).select("_id is_active");
   if (!assignee || !assignee.is_active) throw ApiError.notFound("Assignee not found");

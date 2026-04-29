@@ -3,6 +3,7 @@ import {
   getProfile,
   updateProfile,
   searchUsers,
+  listUsers,
   getUserById,
   deactivateUser,
 } from "../controllers/user.controller.js";
@@ -15,10 +16,11 @@ const router = Router();
 // All routes require authentication
 router.use(authenticate);
 
-router.get("/me", getProfile);
-router.patch("/me", updateProfileValidator, validate, updateProfile);
-router.get("/search", searchUsers);           // used in assignment flow
-router.get("/:userId", getUserById);
+router.get("/",       listUsers);             // Team tab — list all users
+router.get("/me",     getProfile);
+router.patch("/me",   updateProfileValidator, validate, updateProfile);
+router.get("/search", searchUsers);           // assignment flow — search by name/email
+router.get("/:userId",           getUserById);
 router.patch("/:userId/deactivate", authorize("admin"), deactivateUser);
 
 export default router;

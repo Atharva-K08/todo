@@ -20,6 +20,8 @@ import { TASK_SORT_FIELDS } from "../config/constants.js";
  * @param {string}   [opts.due_after]      - ISO date — tasks due after (inclusive).
  * @param {boolean}  [opts.assigned_to_me] - If true, restrict to tasks assigned to userId.
  * @param {boolean}  [opts.owned_only]     - If true, restrict to tasks owned by userId.
+ * @param {string}   [opts.with_user]      - ObjectId string. Returns tasks shared between
+ *                                           userId and with_user (both directions).
  * @param {boolean}  [opts.include_deleted]- If true, include soft-deleted tasks.
  * @param {boolean}  [opts.overdue_only]   - If true, only return overdue active tasks.
  * @returns {Object} Mongoose filter
@@ -35,13 +37,20 @@ export function buildTaskFilter({
   due_after,
   assigned_to_me,
   owned_only,
+  with_user,
   include_deleted = false,
   overdue_only = false,
 }) {
   const filter = {};
 
   // ── Visibility scope ─────────────────────────────────────────────────────
-  if (assigned_to_me) {
+  if (with_user) {
+    // Collaboration view: tasks where I assigned to them OR they assigned to me
+    filter.$or = [
+      { owner: userId,    assigned_to: with_user },
+      { owner: with_user, assigned_to: userId    },
+    ];
+  } else if (assigned_to_me) {
     filter.assigned_to = userId;
   } else if (owned_only) {
     filter.owner = userId;

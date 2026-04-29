@@ -8,6 +8,32 @@ export const getProfile = asyncHandler(async (req, res) => {
   return ApiResponse.ok(res, { user: req.user.toPublicJSON() });
 });
 
+/** List all active users (excluding self) — used by the Team/Collaboration tab. */
+export const listUsers = asyncHandler(async (req, res) => {
+  const { page, limit, skip } = parsePagination(req.query);
+
+  const filter = {
+    _id:       { $ne: req.user._id },
+    is_active: true,
+  };
+
+  const [users, total] = await Promise.all([
+    User.find(filter)
+      .select("name email avatar")
+      .sort({ name: 1 })
+      .skip(skip)
+      .limit(limit),
+    User.countDocuments(filter),
+  ]);
+
+  return ApiResponse.paginated(
+    res,
+    users,
+    buildPaginationMeta({ total, page, limit }),
+    "Users fetched"
+  );
+});
+
 export const updateProfile = asyncHandler(async (req, res) => {
   const allowed = ["name", "avatar", "timezone", "email_notifications"];
   const updates = {};
