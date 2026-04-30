@@ -108,7 +108,8 @@ export const refreshTokens = asyncHandler(async (req, res) => {
 });
 
 export const logout = asyncHandler(async (req, res) => {
-  const incomingToken = req.cookies?.[REFRESH_COOKIE_NAME];
+  const incomingToken =
+    req.cookies?.[REFRESH_COOKIE_NAME] || req.body?.refresh_token;
 
   if (incomingToken && req.user) {
     const user = await User.findById(req.user._id).select("+refresh_tokens");

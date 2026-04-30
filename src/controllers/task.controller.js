@@ -10,6 +10,12 @@ import { ORDER_RESET_STATUSES, TASK_CATEGORIES, TASK_PRIORITIES, TASK_STATUSES }
 
 // ── Internal helpers ──────────────────────────────────────────────────────────
 
+const TASK_POPULATE = [
+  { path: "owner",       select: "name email avatar" },
+  { path: "assigned_to", select: "name email avatar" },
+  { path: "assigned_by", select: "name email avatar" },
+];
+
 /**
  * Resolves a task, checks ownership/assignee access.
  * Returns { task, isOwner }.
@@ -55,6 +61,7 @@ export const createTask = asyncHandler(async (req, res) => {
     order_index: maxIdx + 1,
   });
 
+  await task.populate(TASK_POPULATE);
   return ApiResponse.created(res, { task }, "Task created");
 });
 
@@ -112,6 +119,7 @@ export const updateTask = asyncHandler(async (req, res) => {
   }
 
   await task.save();
+  await task.populate(TASK_POPULATE);
   return ApiResponse.ok(res, { task }, "Task updated");
 });
 
@@ -138,7 +146,7 @@ export const restoreTask = asyncHandler(async (req, res) => {
   task.status      = "pending";
   task.deleted_at  = null;
   await task.save();
-
+  await task.populate(TASK_POPULATE);
   return ApiResponse.ok(res, { task }, "Task restored");
 });
 
@@ -182,6 +190,7 @@ export const duplicateTask = asyncHandler(async (req, res) => {
   };
 
   const clone = await Task.create(cloneData);
+  await clone.populate(TASK_POPULATE);
   return ApiResponse.created(res, { task: clone }, "Task duplicated");
 });
 
@@ -198,7 +207,7 @@ export const changeStatus = asyncHandler(async (req, res) => {
 
   task.status = status;
   await task.save();
-
+  await task.populate(TASK_POPULATE);
   return ApiResponse.ok(res, { task }, `Task status changed to ${status}`);
 });
 
@@ -208,7 +217,7 @@ export const archiveTask = asyncHandler(async (req, res) => {
 
   task.status = "archived";
   await task.save();
-
+  await task.populate(TASK_POPULATE);
   return ApiResponse.ok(res, { task }, "Task archived");
 });
 
@@ -260,8 +269,7 @@ export const assignTask = asyncHandler(async (req, res) => {
   task.assigned_by  = req.user._id;
   task.assigned_at  = new Date();
   await task.save();
-
-  await task.populate("assigned_to", "name email avatar");
+  await task.populate(TASK_POPULATE);
   return ApiResponse.ok(res, { task }, "Task assigned");
 });
 
@@ -273,7 +281,7 @@ export const unassignTask = asyncHandler(async (req, res) => {
   task.assigned_by  = null;
   task.assigned_at  = null;
   await task.save();
-
+  await task.populate(TASK_POPULATE);
   return ApiResponse.ok(res, { task }, "Task unassigned");
 });
 
